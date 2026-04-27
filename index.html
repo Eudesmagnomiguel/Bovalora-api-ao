@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BODIVA — Mercados</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #3b82f6;
+      --accent2: #1d4ed8;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --subtext: #94a3b8;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .last-update {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #last-update-time {
+      color: var(--subtext);
+    }
+
+    .btn-refresh {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-refresh:hover { background: var(--border); }
+    .btn-refresh.loading svg { animation: spin 1s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MAIN */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .card-value.green { color: var(--green); }
+    .card-value.red { color: var(--red); }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* TOOLBAR */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    #search {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px 9px 38px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #search:focus { border-color: var(--accent); }
+    #search::placeholder { color: var(--muted); }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--subtext);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th:hover { color: var(--text); }
+
+    th .sort-icon {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: 0.4;
+    }
+
+    th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+
+    td {
+      padding: 13px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: var(--surface2); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-acoes { background: #1e3a5f; color: #60a5fa; }
+    .badge-ot { background: #1a3a2e; color: #34d399; }
+    .badge-ob { background: #2e1a3a; color: #c084fc; }
+    .badge-default { background: var(--surface2); color: var(--subtext); }
+
+    .var-positive { color: var(--green); font-weight: 600; }
+    .var-negative { color: var(--red); font-weight: 600; }
+    .var-neutral { color: var(--muted); }
+
+    .code { font-family: 'Courier New', monospace; font-weight: 700; font-size: 13px; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* EMPTY / LOADING */
+    .state-msg {
+      padding: 4rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      main { padding: 1rem; }
+      header { padding: 0 1rem; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      th:nth-child(5), td:nth-child(5),
+      th:nth-child(6), td:nth-child(6) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">BV</div>
+    <div>
+      <div class="logo-text">BODIVA</div>
+      <div class="logo-sub">Bolsa de Dívida e Valores de Angola</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="last-update">Atualizado: <span id="last-update-time">—</span></span>
+    <button class="btn-refresh" id="btn-refresh" onclick="loadData()">
+      <svg id="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+      Atualizar
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Total Instrumentos</div>
+      <div class="card-value" id="stat-total">—</div>
+      <div class="card-sub">em negociação</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Acções</div>
+      <div class="card-value" id="stat-acoes">—</div>
+      <div class="card-sub">instrumentos de capital</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Obrigações / OT</div>
+      <div class="card-value" id="stat-ot">—</div>
+      <div class="card-sub">instrumentos de dívida</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Volume Total</div>
+      <div class="card-value" id="stat-volume" style="font-size:18px">—</div>
+      <div class="card-sub">montante negociado (AOA)</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Valorizações</div>
+      <div class="card-value green" id="stat-up">—</div>
+      <div class="card-sub">instrumentos em alta</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Desvalorizações</div>
+      <div class="card-value red" id="stat-down">—</div>
+      <div class="card-sub">instrumentos em baixa</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="search" placeholder="Pesquisar instrumento..." oninput="renderTable()" />
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="todos" onclick="setFilter('todos', this)">Todos</button>
+      <button class="filter-btn" data-filter="Acções" onclick="setFilter('Acções', this)">Acções</button>
+      <button class="filter-btn" data-filter="OT-NR" onclick="setFilter('OT-NR', this)">OT-NR</button>
+      <button class="filter-btn" data-filter="OT-R" onclick="setFilter('OT-R', this)">OT-R</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('Valor Mobiliário')">Instrumento <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('Tipologia do Título')">Tipo <span class="sort-icon">↕</span></th>
+          <th class="num" onclick="sortBy('Preço (%)')">Preço <span class="sort-icon">↕</span></th>
+          <th class="num" onclick="sortBy('Variação (%)')">Variação <span class="sort-icon">↕</span></th>
+          <th class="num" onclick="sortBy('N° de Negócios')">Negócios <span class="sort-icon">↕</span></th>
+          <th class="num" onclick="sortBy('Quantidade')">Quantidade <span class="sort-icon">↕</span></th>
+          <th class="num" onclick="sortBy('Montante')">Montante (AOA) <span class="sort-icon">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr><td colspan="7" class="state-msg"><div class="spinner"></div>A carregar dados...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<footer>
+  Dados fornecidos pela <strong>BODIVA</strong> — Bolsa de Dívida e Valores de Angola &nbsp;·&nbsp; API local porta 3001
+</footer>
+
+<script>
+  const API = 'http://localhost:3001';
+  let allData = [];
+  let currentFilter = 'todos';
+  let sortField = 'Montante';
+  let sortAsc = false;
+
+  async function loadData() {
+    const btn = document.getElementById('btn-refresh');
+    const icon = document.getElementById('refresh-icon');
+    btn.classList.add('loading');
+
+    try {
+      const res = await fetch(`${API}/mercados`);
+      const json = await res.json();
+      allData = json.data || [];
+      updateStats();
+      renderTable();
+      document.getElementById('last-update-time').textContent = new Date().toLocaleTimeString('pt-AO');
+    } catch (e) {
+      document.getElementById('table-body').innerHTML =
+        `<tr><td colspan="7" class="state-msg">Erro ao conectar à API. Verifique se o servidor está a correr em <strong>localhost:3001</strong>.</td></tr>`;
+    } finally {
+      btn.classList.remove('loading');
+    }
+  }
+
+  function updateStats() {
+    const acoes = allData.filter(d => d['Tipologia do Título'] === 'Acções');
+    const ot = allData.filter(d => d['Tipologia do Título'] !== 'Acções');
+    const totalMontante = allData.reduce((s, d) => s + (d['Montante'] || 0), 0);
+    const up = allData.filter(d => (d['Variação (%)'] || 0) > 0);
+    const down = allData.filter(d => (d['Variação (%)'] || 0) < 0);
+
+    document.getElementById('stat-total').textContent = allData.length;
+    document.getElementById('stat-acoes').textContent = acoes.length;
+    document.getElementById('stat-ot').textContent = ot.length;
+    document.getElementById('stat-volume').textContent = formatMontante(totalMontante);
+    document.getElementById('stat-up').textContent = up.length;
+    document.getElementById('stat-down').textContent = down.length;
+  }
+
+  function setFilter(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderTable();
+  }
+
+  function sortBy(field) {
+    if (sortField === field) {
+      sortAsc = !sortAsc;
+    } else {
+      sortField = field;
+      sortAsc = false;
+    }
+    document.querySelectorAll('th').forEach(th => th.classList.remove('sorted'));
+    event.currentTarget.classList.add('sorted');
+    event.currentTarget.querySelector('.sort-icon').textContent = sortAsc ? '↑' : '↓';
+    renderTable();
+  }
+
+  function renderTable() {
+    const query = document.getElementById('search').value.toLowerCase();
+
+    let data = [...allData];
+
+    if (currentFilter !== 'todos') {
+      data = data.filter(d => (d['Tipologia do Título'] || '').includes(currentFilter));
+    }
+
+    if (query) {
+      data = data.filter(d => JSON.stringify(d).toLowerCase().includes(query));
+    }
+
+    data.sort((a, b) => {
+      const va = a[sortField] ?? '';
+      const vb = b[sortField] ?? '';
+      if (typeof va === 'number') return sortAsc ? va - vb : vb - va;
+      return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+    });
+
+    const tbody = document.getElementById('table-body');
+
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="state-msg">Nenhum instrumento encontrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(d => {
+      const variacao = d['Variação (%)'] || 0;
+      const varClass = variacao > 0 ? 'var-positive' : variacao < 0 ? 'var-negative' : 'var-neutral';
+      const varSign = variacao > 0 ? '+' : '';
+      const varStr = variacao !== 0 ? `${varSign}${(variacao * 100).toFixed(2)}%` : '0,00%';
+
+      const tipo = d['Tipologia do Título'] || '';
+      const badgeClass = tipo === 'Acções' ? 'badge-acoes'
+        : tipo.startsWith('OT') ? 'badge-ot'
+        : tipo.startsWith('OB') ? 'badge-ob'
+        : 'badge-default';
+
+      const preco = d['Preço (%)'];
+      const precoStr = tipo === 'Acções'
+        ? formatNum(preco) + ' AOA'
+        : preco + '%';
+
+      return `
+        <tr>
+          <td><span class="code">${d['Valor Mobiliário'] || '—'}</span></td>
+          <td><span class="badge ${badgeClass}">${tipo || '—'}</span></td>
+          <td class="num">${precoStr}</td>
+          <td class="num ${varClass}">${varStr}</td>
+          <td class="num">${formatNum(d['N° de Negócios'])}</td>
+          <td class="num">${formatNum(d['Quantidade'])}</td>
+          <td class="num">${formatMontante(d['Montante'])}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function formatNum(n) {
+    if (n == null) return '—';
+    return Number(n).toLocaleString('pt-AO');
+  }
+
+  function formatMontante(n) {
+    if (n == null) return '—';
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + ' B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + ' M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + ' K';
+    return Number(n).toLocaleString('pt-AO');
+  }
+
+  loadData();
+</script>
+</body>
+</html>
